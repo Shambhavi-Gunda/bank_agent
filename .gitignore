@@ -1,0 +1,22 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Secrets
+.env
+*.key
+
+# Generated output (categorized CSVs, sample statements — don't commit real financial data)
+*_categorized.csv
+text_input_categorized.csv
+
+# OS/editor cruft
+.DS_Store
+.vscode/
+*.swp
