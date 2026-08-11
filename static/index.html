@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinSight — Post your statement to the ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+
+<div class="ledger-page">
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="wordmark">FIN<span>SIGHT</span></div>
+      <div class="masthead-rule"></div>
+      <p class="tagline">Post a statement. Balance the books. Ask the ledger anything.</p>
+    </div>
+  </header>
+
+  <main class="ledger-body">
+
+    <!-- INTAKE -->
+    <section class="intake" id="intake">
+      <div class="intake-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="file" role="tab">Upload Statement</button>
+        <button class="tab-btn" data-tab="text" role="tab">Describe It</button>
+      </div>
+
+      <form id="analyze-form">
+        <div class="tab-panel active" data-panel="file">
+          <label for="file-input" class="dropzone" id="dropzone">
+            <div class="dropzone-stamp">＋</div>
+            <p class="dropzone-label">Drop a PDF or CSV here, or click to browse</p>
+            <p class="dropzone-sub" id="file-chosen">No file selected · .pdf .csv .txt · max 8MB</p>
+          </label>
+          <input type="file" id="file-input" name="file" accept=".pdf,.csv,.txt" hidden>
+        </div>
+
+        <div class="tab-panel" data-panel="text">
+          <label class="memo-label" for="text-input">Write it out — the ledger will read between the lines</label>
+          <textarea id="text-input" name="text" rows="5" placeholder="e.g. On June 1 I got my salary of 50000. I spent 2000 on groceries at BigBasket and 500 on a Swiggy order."></textarea>
+        </div>
+
+        <button type="submit" class="post-btn" id="post-btn">
+          <span class="post-btn-label">Post to Ledger</span>
+          <span class="post-btn-spinner" hidden></span>
+        </button>
+        <p class="form-error" id="form-error" hidden></p>
+      </form>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="results" id="results" hidden>
+
+      <article class="narrative-slip" id="narrative-slip">
+        <div class="slip-pin"></div>
+        <p id="narrative-text"></p>
+        <p class="slip-meta" id="period-text"></p>
+      </article>
+
+      <div class="stamp-row" id="stamp-row">
+        <div class="stamp-card income">
+          <div class="stamp-ring"></div>
+          <span class="stamp-label">Income</span>
+          <span class="stamp-value" id="stat-income">—</span>
+        </div>
+        <div class="stamp-card expense">
+          <div class="stamp-ring"></div>
+          <span class="stamp-label">Expenses</span>
+          <span class="stamp-value" id="stat-expense">—</span>
+        </div>
+        <div class="stamp-card net">
+          <div class="stamp-ring"></div>
+          <span class="stamp-label">Net Savings</span>
+          <span class="stamp-value" id="stat-net">—</span>
+        </div>
+        <div class="stamp-card rate">
+          <div class="stamp-ring"></div>
+          <span class="stamp-label">Savings Rate</span>
+          <span class="stamp-value" id="stat-rate">—</span>
+        </div>
+      </div>
+
+      <div class="ledger-columns">
+        <div class="ledger-col">
+          <h2 class="col-heading">Ledger by Category</h2>
+          <div id="category-rows" class="category-rows"></div>
+        </div>
+
+        <div class="ledger-col">
+          <h2 class="col-heading">Transaction Register</h2>
+          <div class="register-wrap">
+            <table class="register">
+              <thead>
+                <tr><th>Date</th><th>Description</th><th>Category</th><th class="num">Amount</th></tr>
+              </thead>
+              <tbody id="register-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CHAT -->
+  <aside class="teller" id="teller" hidden>
+    <div class="teller-header">
+      <span class="teller-title">Ask the Teller</span>
+      <span class="teller-sub">Questions about the statement you posted</span>
+    </div>
+    <div class="teller-thread" id="teller-thread"></div>
+    <form class="teller-input-row" id="teller-form">
+      <input type="text" id="teller-input" placeholder="How much did I spend on dining?" autocomplete="off">
+      <button type="submit" id="teller-send">Ask</button>
+    </form>
+  </aside>
+
+</div>
+
+<script src="/assets/app.js"></script>
+</body>
+</html>
