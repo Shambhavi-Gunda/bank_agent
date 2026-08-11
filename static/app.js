@@ -78,7 +78,7 @@
 
     setLoading(true);
     try {
-      const res = await fetch("/api/analyze", { method: "POST", body: fd });
+      const res = await fetchWithRetry("/api/analyze", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || "Analysis failed.");
       state.sessionId = data.session_id;
@@ -87,7 +87,10 @@
       document.getElementById("results").hidden = false;
       document.getElementById("results").scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (err) {
-      showError(err.message);
+      const friendly = err.message === "Failed to fetch"
+        ? "Couldn't reach the server — it may be waking up from sleep. Try again in a few seconds."
+        : err.message;
+      showError(friendly);
     } finally {
       setLoading(false);
     }
@@ -167,10 +170,30 @@
   function addMessage(text, who) {
     const div = document.createElement("div");
     div.className = `teller-msg ${who}`;
-    div.textContent = text;
+    div.innerHTML = renderLiteMarkdown(text);
     tellerThread.appendChild(div);
     tellerThread.scrollTop = tellerThread.scrollHeight;
     return div;
+  }
+
+  // Escapes HTML first, then renders **bold** only — a deliberately tiny
+  // markdown subset so the LLM's occasional bold-formatted numbers show
+  // correctly, without opening up to arbitrary HTML injection.
+  function renderLiteMarkdown(text) {
+    const escaped = escapeHtml(text);
+    return escaped.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  }
+
+  async function fetchWithRetry(url, options, retries = 1) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        return await fetch(url, options);
+      } catch (err) {
+        if (attempt === retries) throw err;
+        // Likely a cold start (Render free tier) or transient network blip — wait and retry once.
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+    }
   }
 
   tellerForm.addEventListener("submit", async (e) => {
@@ -183,7 +206,7 @@
     const pending = addMessage("Checking the books…", "agent pending");
 
     try {
-      const res = await fetch("/api/chat", {
+      const res = await fetchWithRetry("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ session_id: state.sessionId, message: msg }),
@@ -194,7 +217,10 @@
       addMessage(data.reply, "agent");
     } catch (err) {
       pending.remove();
-      addMessage(`Couldn't get an answer: ${err.message}`, "agent");
+      const friendly = err.message === "Failed to fetch"
+        ? "Couldn't reach the server — it may be waking up from sleep. Try again in a few seconds."
+        : err.message;
+      addMessage(`Couldn't get an answer: ${friendly}`, "agent");
     } finally {
       tellerSend.disabled = false;
     }

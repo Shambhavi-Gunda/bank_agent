@@ -114,6 +114,7 @@ over manually summing query_transactions results.
 - Use query_transactions when the user wants to see individual transactions, not just totals.
 - Cite concrete numbers from tool results. Never guess or fabricate amounts.
 - Keep responses concise and use rupee (₹) or the currency implied by the data.
+- Do NOT use markdown formatting (no **bold**, no bullet lists, no headers) — replies are shown as plain text, so write in plain prose sentences.
 
 The valid transaction categories are: {categories}. When filtering by category in \
 query_transactions or compute_total, use the exact category name from this list \
